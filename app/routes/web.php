@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\CategoriesController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -13,13 +13,33 @@ Route::middleware(['admin'])->group(function () {
         return view('../admin/dashboard');
     })->middleware(['auth', 'verified'])->name('dashboard');
 
+
     Route::get('/products', function () {
         return view('../admin/products');
     })->name('products');
 
-    Route::get('/categories', function () {
-        return view('../admin/categories');
-    })->name('categories');
+   Route::get('/categories', [CategoriesController::class, 'index'])
+        ->name('categories');
+
+// Menampilkan kategori
+Route::get('/categories', [CategoriesController::class, 'index'])
+    ->name('categories');
+
+// Menyimpan kategori
+Route::post('/categories', [CategoriesController::class, 'store'])
+    ->name('categories.store');
+
+ // Menampilkan form edit kategori
+Route::get('/categories/{category}/edit', [CategoriesController::class, 'edit'])
+    ->name('categories.edit');
+
+// Memperbarui kategori
+Route::put('/categories/{category}', [CategoriesController::class, 'update'])
+    ->name('categories.update');
+
+// Menghapus kategori
+Route::delete('/categories/{category}', [CategoriesController::class, 'destroy'])
+    ->name('categories.destroy');
 
     Route::get('/users', function () {
         return view('../admin/users');
