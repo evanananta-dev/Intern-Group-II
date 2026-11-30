@@ -12,7 +12,8 @@ class CategoriesController extends Controller
      */
     public function index()
     {
-        //
+        $categories = Categories::withCount('products')->paginate(10); // Mengambil kategori beserta jumlah produk yang terkait, dengan pagination
+        return view('admin.categories', compact('categories'));
     }
 
     /**
@@ -20,7 +21,7 @@ class CategoriesController extends Controller
      */
     public function create()
     {
-        //
+        
     }
 
     /**
@@ -28,7 +29,14 @@ class CategoriesController extends Controller
      */
     public function store(Request $request)
     {
-        //
+          $validated = $request->validate([
+        'name' => 'required|string|max:100|unique:categories,name',
+    ]);
+
+    Categories::create($validated);
+
+    return redirect()->route('categories')
+        ->with('success', 'Kategori berhasil ditambahkan!');
     }
 
     /**
@@ -42,24 +50,44 @@ class CategoriesController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Categories $categories)
+    public function edit($id)
     {
-        //
+        $category = Categories::findOrFail($id);
+
+    return view('admin.categories_edit', compact('category'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Categories $categories)
+    public function update(Request $request, $id)
     {
-        //
+       // Validasi data
+    $validated = $request->validate([
+        'name' => 'required|string|max:100|unique:categories,name,' . $id,
+    ]);
+
+    // Cari kategori berdasarkan ID
+    $category = Categories::findOrFail($id);
+
+    // Perbarui kategori
+    $category->update($validated);
+
+    // Kembali ke halaman kategori
+    return redirect()->route('categories')
+        ->with('success', 'Kategori berhasil diperbarui!');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Categories $categories)
+    public function destroy($id)
     {
-        //
+         $category = Categories::findOrFail($id);
+
+    $category->delete();
+
+    return redirect()->route('categories')
+        ->with('error', 'Kategori berhasil dihapus!');
     }
 }
